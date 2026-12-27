@@ -3,6 +3,7 @@
 **Every morning at 09:00, this system forecasts how much electricity Hungary will use in each hour of the
 next day. Then it checks how wrong it was.**
 
+[![CI](https://github.com/Naashit-Ali/grid-demand-forcaster/actions/workflows/ci.yml/badge.svg)](https://github.com/Naashit-Ali/grid-demand-forcaster/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![MLflow](https://img.shields.io/badge/MLflow-model%20registry-0194E2?logo=mlflow&logoColor=white)
@@ -10,9 +11,11 @@ next day. Then it checks how wrong it was.**
 ![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-![Dashboard](docs/dashboard.png)
+### 👉 [Open the live demo](https://grid-demand-forcaster-hu.streamlit.app/)
 
-**Live demo:** not online yet.
+[![Dashboard](docs/dashboard.png)](https://grid-demand-forcaster-hu.streamlit.app/)
+
+The free server sleeps when nobody visits, so the first load can take a minute.
 
 ## Results on real data
 
@@ -33,8 +36,8 @@ has not seen.
 - **The simpler model won.** Ridge beat LightGBM both with and without weather.
 - **Weather cut the error by 34%**, from 227 to 149 MW. At noon it fell from 465 to 280 MW.
 - **Not yet done:** the final test on July to December 2026 has been run only without weather (4.9% error).
-- **Recent weeks were harder.** In the 28 days to 27 December 2026 the error was 201 MW, and the 80% interval
-  held the real value only 65% of the time.
+- **Recent weeks were harder.** In the 28 days to 27 December 2026 the live demo's error was 207 MW, and its 80%
+  interval held the real value only 67% of the time.
 
 Full tables: [with weather](reports/backtest.md), [without weather](reports/without-weather/backtest.md),
 [final test without weather](reports/without-weather/final_test.md).

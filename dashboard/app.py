@@ -158,8 +158,8 @@ st.caption(note)
 
 NAMES = {
     "champion": ("Model", BLUE),
-    "naive_weekly": ("Same hour last week", ORANGE),
-    "naive_recent": ("Most recent same hour", AQUA),
+    "naive_weekly": ("Last week", ORANGE),
+    "naive_recent": ("Latest known day", AQUA),
 }
 colors = dict(NAMES.values())
 left, right = st.columns(2)
