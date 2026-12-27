@@ -142,3 +142,14 @@ def test_pipeline_runs_without_weather(conn, raw, monkeypatch, tmp_path):
     version = jobs.train_first(conn, date(2026, 11, 1))
     assert "temperature_c" not in registry.load(version).features
     assert jobs.make_forecast(conn, date(2026, 11, 5), "replay") == 72
+
+
+def test_model_survives_without_local_files(conn, raw, monkeypatch, tmp_path):
+    """GitHub's runners start empty, so a model must come back from the database alone."""
+    monkeypatch.setattr(jobs, "HISTORY_START", date(2025, 10, 1))
+    db.upsert_weather(conn, raw[0])
+    db.upsert_demand(conn, "synthetic", raw[1])
+    version = jobs.train_first(conn, date(2026, 11, 1))
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", "sqlite:///" + str(tmp_path / "empty.db"))
+    config.get_settings.cache_clear()
+    assert registry.load(version).trained_until == date(2026, 11, 1)

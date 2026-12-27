@@ -32,6 +32,14 @@ CREATE TABLE IF NOT EXISTS model_version (
     retired_at     timestamptz
 );
 
+-- The model itself, a few hundred kilobytes. Kept here because GitHub's runners are wiped after
+-- every job and the free services used online have no other permanent file storage.
+CREATE TABLE IF NOT EXISTS model_file (
+    version    text        PRIMARY KEY,
+    content    bytea       NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
 -- One row per model per target hour. Rows are never changed after they are written.
 CREATE TABLE IF NOT EXISTS forecast (
     target_ts_utc  timestamptz      NOT NULL,

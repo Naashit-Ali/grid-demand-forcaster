@@ -104,7 +104,7 @@ grid-demand-forecaster/
 │   ├── api.py            FastAPI: /health /forecast /metrics /model-info
 │   └── cli.py            the `grid` command
 ├── dashboard/app.py      Streamlit dashboard
-├── tests/                53 tests: leakage, clock changes, data sources, full pipeline
+├── tests/                54 tests: leakage, clock changes, data sources, full pipeline
 ├── reports/              measured results
 ├── docs/                 design, data checks, deployment
 ├── .github/workflows/    tests, daily forecast, weekly retraining

@@ -29,30 +29,23 @@ Then publish from Cursor: *Source Control* (branch icon) > *Publish Branch* > pu
 Create a project on [neon.com](https://neon.com). Press *Connect*, turn *Connection pooling* off and copy the
 connection string.
 
-## 3. DagsHub: the online model store
-
-On [dagshub.com](https://dagshub.com), connect the GitHub repository. *Remote* > *Experiments* shows the MLflow
-address, username and token.
-
-## 4. Fill the online database
+## 3. Fill the online database
 
 ```bash
-cat > .env.online <<'END'
-DATABASE_URL=''
-MLFLOW_TRACKING_URI=''
-MLFLOW_TRACKING_USERNAME=''
-MLFLOW_TRACKING_PASSWORD=''
-END
+echo "DATABASE_URL=''" > .env.online
 ```
 
-Open `.env.online` in Cursor, paste the four values between the single quotes and save. Git ignores this file.
-Then:
+Open `.env.online` in Cursor, paste the connection string between the single quotes and save. Git ignores this
+file. Then, with Docker Desktop running:
 
 ```bash
 ./start.sh online
 ```
 
-## 5. A read-only user for the public page
+This loads the history, trains the model and stores everything on Neon: demand, weather, forecasts, the model file
+and, in a second database called `mlflow`, the MLflow records. No separate MLflow server is needed.
+
+## 4. A read-only user for the public page
 
 In Neon's *SQL Editor*, with your own long password:
 
@@ -62,7 +55,7 @@ GRANT USAGE ON SCHEMA public TO dashboard;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO dashboard;
 ```
 
-## 6. Streamlit Community Cloud: the public page
+## 5. Streamlit Community Cloud: the public page
 
 On [share.streamlit.io](https://share.streamlit.io): *Create app*, choose the repository, main file
 `dashboard/app.py`. Under *Advanced settings* > *Secrets*, use the same connection string as in step 2, but with
@@ -75,13 +68,12 @@ DEMAND_SOURCE = "energy_charts"
 
 You get a public `.streamlit.app` address. Put it in the README under *Live demo*.
 
-## 7. Automatic daily forecasts
+## 6. Automatic daily forecasts
 
 On GitHub, *Settings > Secrets and variables > Actions*:
 
-- **Secrets:** `DATABASE_URL` (from step 2, not the read-only one), `MLFLOW_TRACKING_URI`,
-  `MLFLOW_TRACKING_USERNAME`, `MLFLOW_TRACKING_PASSWORD`
-- **Variables:** `PIPELINE_ENABLED` = `true`
+- **Secret:** `DATABASE_URL` (from step 2, not the read-only one)
+- **Variable:** `PIPELINE_ENABLED` = `true`
 
 Then *Actions > Daily forecast > Run workflow* to test it. This works after 09:00 Budapest time.
 

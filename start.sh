@@ -18,10 +18,10 @@ TEXT
 
 job() { docker compose run --rm jobs "$@"; }
 
-# The same job, but writing to the online database and the online MLflow.
+# The same job, but writing to the online database.
 online() {
-  docker compose run --rm --no-deps -e DATABASE_URL -e MLFLOW_TRACKING_URI \
-    -e MLFLOW_TRACKING_USERNAME -e MLFLOW_TRACKING_PASSWORD -e MLFLOW_ARTIFACT_ROOT= jobs "$@"
+  docker compose run --rm --no-deps -e DATABASE_URL \
+    -e MLFLOW_TRACKING_URI=database -e MLFLOW_ARTIFACT_ROOT= jobs "$@"
 }
 
 use_demo() {
@@ -111,12 +111,10 @@ case "${1:-}" in
     set -a
     . ./.env.online
     set +a
-    for name in DATABASE_URL MLFLOW_TRACKING_URI MLFLOW_TRACKING_USERNAME MLFLOW_TRACKING_PASSWORD; do
-      if [ -z "${!name:-}" ]; then
-        echo "$name is empty in .env.online"
-        exit 1
-      fi
-    done
+    if [ -z "${DATABASE_URL:-}" ]; then
+      echo "DATABASE_URL is empty in .env.online"
+      exit 1
+    fi
     use_public
     docker compose build
     online backfill

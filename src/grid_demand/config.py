@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     entsoe_api_token: str = ""
     publication_delay_hours: int = 1  # demand for an hour is public this long after it ends
 
+    # "database" keeps MLflow's records in a second database on the same PostgreSQL server.
     mlflow_tracking_uri: str = "sqlite:///mlflow.db"
     mlflow_artifact_root: str = ""  # only for a local store; leave empty for a hosted server
     registered_model: str = "grid-demand"
