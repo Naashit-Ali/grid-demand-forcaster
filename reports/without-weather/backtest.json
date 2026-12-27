@@ -1,0 +1,39 @@
+{
+  "source": "snapshot",
+  "first_day": "2025-07-01",
+  "last_day": "2026-06-30",
+  "models": {
+    "naive_recent": {
+      "mae_mw": 435.0999800183,
+      "mape_pct": 9.0474533075,
+      "rmse_mw": 576.4117659307,
+      "mase": 1.1325537329,
+      "coverage_80": null,
+      "interval_width_mw": null
+    },
+    "naive_weekly": {
+      "mae_mw": 406.2215174697,
+      "mape_pct": 8.4201449983,
+      "rmse_mw": 583.4938459191,
+      "mase": 1.0586779231,
+      "coverage_80": null,
+      "interval_width_mw": null
+    },
+    "ridge": {
+      "mae_mw": 226.9025925745,
+      "mape_pct": 4.6810947724,
+      "rmse_mw": 321.6485380252,
+      "mase": 0.5907256945,
+      "coverage_80": 0.8056633935,
+      "interval_width_mw": 728.104468847
+    },
+    "lightgbm": {
+      "mae_mw": 255.7049409819,
+      "mape_pct": 5.2300324154,
+      "rmse_mw": 359.6467264992,
+      "mase": 0.6657969393,
+      "coverage_80": 0.7993834209,
+      "interval_width_mw": 818.8835017189
+    }
+  }
+}

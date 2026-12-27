@@ -1,0 +1,12 @@
+.env
+.env.online
+my-notes/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+mlruns/
+mlflow.db
+reports/demo/
+data/
+.DS_Store

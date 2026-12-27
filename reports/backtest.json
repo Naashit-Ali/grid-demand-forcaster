@@ -1,0 +1,39 @@
+{
+  "source": "mavir",
+  "first_day": "2025-07-01",
+  "last_day": "2026-06-30",
+  "models": {
+    "naive_recent": {
+      "mae_mw": 436.1365169235,
+      "mape_pct": 9.070107918,
+      "rmse_mw": 578.2582280625,
+      "mase": 1.1338149857,
+      "coverage_80": null,
+      "interval_width_mw": null
+    },
+    "naive_weekly": {
+      "mae_mw": 406.4166694349,
+      "mape_pct": 8.4239562,
+      "rmse_mw": 583.5432817901,
+      "mase": 1.0578720725,
+      "coverage_80": null,
+      "interval_width_mw": null
+    },
+    "ridge": {
+      "mae_mw": 148.9295120587,
+      "mape_pct": 3.0835081094,
+      "rmse_mw": 212.8615739225,
+      "mase": 0.387752328,
+      "coverage_80": 0.8130136986,
+      "interval_width_mw": 497.2890779156
+    },
+    "lightgbm": {
+      "mae_mw": 173.443101666,
+      "mape_pct": 3.5162789633,
+      "rmse_mw": 248.2797067723,
+      "mase": 0.4518686025,
+      "coverage_80": 0.8138127854,
+      "interval_width_mw": 585.7939856425
+    }
+  }
+}

@@ -1,0 +1,59 @@
+x-app: &app
+  build: .
+  image: grid-demand
+  environment:
+    DATABASE_URL: postgresql://grid:grid@db:5432/grid
+    DEMAND_SOURCE: ${DEMAND_SOURCE:-mavir}
+    USE_WEATHER: ${USE_WEATHER:-true}
+    ENTSOE_API_TOKEN: ${ENTSOE_API_TOKEN:-}
+    MODEL_RECIPE: ${MODEL_RECIPE:-ridge}
+    MLFLOW_TRACKING_URI: sqlite:////mlflow/mlflow.db
+    MLFLOW_ARTIFACT_ROOT: /mlflow/artifacts
+    REPORTS_DIR: /app/reports
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment: # local only: the port is not published outside this computer
+      POSTGRES_USER: grid
+      POSTGRES_PASSWORD: grid
+      POSTGRES_DB: grid
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grid -d grid"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  jobs: # used as: docker compose run --rm jobs <command>
+    <<: *app
+    profiles: ["tools"]
+    entrypoint: ["grid"]
+    volumes:
+      - mlflow:/mlflow
+      - ./${REPORTS_FOLDER:-reports}:/app/reports
+      - ./data:/app/data:ro
+
+  api:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+
+  dashboard:
+    <<: *app
+    command: streamlit run dashboard/app.py --server.address 0.0.0.0 --server.headless true
+    ports: ["127.0.0.1:8501:8501"]
+
+  mlflow:
+    <<: *app
+    profiles: ["tools"]
+    command: mlflow ui --backend-store-uri sqlite:////mlflow/mlflow.db --host 0.0.0.0 --port 5000
+    ports: ["127.0.0.1:5001:5000"]
+    volumes: ["mlflow:/mlflow"]
+
+volumes:
+  pgdata:
+  mlflow:
