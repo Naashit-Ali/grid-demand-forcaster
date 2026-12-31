@@ -16,6 +16,7 @@ from .timeutils import TZ, issue_time, next_target_day
 from .validate import clean_demand, find_gaps, find_late_data
 
 log = logging.getLogger(__name__)
+CATCH_UP_DAYS = 14
 DEMAND_SOURCES = {"mavir": mavir, "energy_charts": energy_charts, "entsoe": entsoe}
 
 
@@ -208,12 +209,42 @@ def replay(conn: psycopg.Connection, days: int = 30) -> None:
             log.warning("Skipped %s: %s", day, error)
 
 
+def _missed_days(conn: psycopg.Connection, target_day: date) -> list[date]:
+    """Recent days without a forecast, for example because the scheduled job did not run."""
+    stored = db.query(
+        conn,
+        """SELECT DISTINCT (target_ts_utc AT TIME ZONE 'Europe/Budapest')::date AS day
+           FROM forecast WHERE role = 'model' AND demand_source = %s""",
+        (get_settings().demand_source,),
+    )["day"].tolist()
+    if not stored:
+        return []
+    start = max(min(stored), target_day - timedelta(days=CATCH_UP_DAYS))
+    return [day for day in _days(start, target_day - timedelta(days=1)) if day not in stored]
+
+
+def _catch_up(conn: psycopg.Connection, days: list[date]) -> None:
+    """Fill missed days as a 'replay', never as 'live', because they are made afterwards."""
+    version = registry.champion_version()
+    model = registry.load(version)
+    for day in days:
+        if model.trained_until > day - timedelta(days=2):
+            log.info("Left %s empty: the live model has already seen data from that time", day)
+            continue
+        try:
+            make_forecast(conn, day, "replay", (version, model))
+            log.info("Filled the missed day %s", day)
+        except SourceError as error:
+            log.warning("Could not fill %s: %s", day, error)
+
+
 def daily(conn: psycopg.Connection, now: datetime | None = None) -> None:
     """Ingest, validate, forecast tomorrow, check health. Scoring happens in the SQL views."""
     settings = get_settings()
     with db.track_run(conn, "daily"):
         target_day = next_target_day(now or datetime.now(UTC))
-        ingest_weather(conn, target_day - timedelta(days=3), target_day)
+        missed = _missed_days(conn, target_day)
+        ingest_weather(conn, min([target_day - timedelta(days=3), *missed]), target_day)
         # Two weeks back, so late arrivals and corrections are picked up.
         ingest_demand(conn, target_day - timedelta(days=15), target_day - timedelta(days=1))
 
@@ -223,6 +254,8 @@ def daily(conn: psycopg.Connection, now: datetime | None = None) -> None:
 
         written = make_forecast(conn, target_day)
         log.info("Forecast for %s: %s new rows", target_day, written)
+        if missed:
+            _catch_up(conn, missed)
         monitoring.run_checks(conn)
 
 

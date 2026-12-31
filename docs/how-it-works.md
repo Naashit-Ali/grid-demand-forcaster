@@ -60,6 +60,11 @@ Demand follows its own recent past almost in a straight line, there are only abo
 and trees cannot predict beyond values they have seen. It won with weather (149 against 173 MW)
 and without (227 against 256 MW).
 
+**Why not retrain every day?**
+It was measured on a full year of real data (ridge, without weather). Retraining daily gave an average error of
+224.7 MW, weekly 225.1, monthly 226.6 and once a year 228.7. One more day hardly changes what a model learned from
+about a thousand days. New data still helps every day, because the features always use the latest demand.
+
 **How is the weekly comparison fair?**
 The challenger does not train on the last 28 days. The live model's forecasts were stored before
 those days happened. Both are scored on the same hours.

@@ -93,6 +93,20 @@ def test_whole_life_of_a_model(filled, monkeypatch):
     jobs.daily(conn, now + timedelta(hours=2))
     pd.testing.assert_frame_equal(before, db.query(conn, tomorrow))
 
+    # Three days later: the two days nobody forecast are filled in, and marked as made afterwards.
+    jobs.daily(conn, now + timedelta(days=3))
+    days = db.query(
+        conn,
+        """SELECT DISTINCT target_date::text AS day, mode FROM v_forecast_scored
+           WHERE role = 'model' AND target_date > '2026-11-05' ORDER BY day""",
+    )
+    assert list(days.itertuples(index=False, name=None)) == [
+        ("2026-11-06", "live"),
+        ("2026-11-07", "replay"),
+        ("2026-11-08", "replay"),
+        ("2026-11-09", "live"),
+    ]
+
     # The API returns what was stored.
     api = TestClient(app)
     body = api.get("/forecast", params={"day": "2026-11-06"}).json()

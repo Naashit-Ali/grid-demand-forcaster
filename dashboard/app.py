@@ -117,6 +117,12 @@ st.caption(
     f"{live['created_at'].max():%d %b %Y at %H:%M}. All times are Budapest time."
 )
 
+if last_day < pd.Timestamp.now(tz="Europe/Budapest").date():
+    st.warning(
+        f"This page is out of date. The newest forecast is for {last_day:%d %b %Y}, because the "
+        "daily update has not run since then."
+    )
+
 tiles = st.columns(4)
 tiles[0].metric(f"Peak on {last_day:%a %d %b}", f"{peak['yhat_mw']:,.0f} MW")
 tiles[1].metric("Peak hour starts", f"{peak['target_ts_utc']:%H:%M}")
